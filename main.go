@@ -1,5 +1,7 @@
 package main
 
+import "math"
+
 type Cell byte
 type Direction byte
 type Action byte
@@ -40,21 +42,59 @@ type Agent struct {
 func (a *Agent) ObserveEnvironment() {
 	// build a triangle based on Field of View Angle, View Distance and Heading
 
-	var viewAngle int
+	var viewAngle float64
 	switch a.Heading {
 	case East:
-		viewAngle = 90
+		viewAngle = 0
 	case South:
-		viewAngle = 180
+		viewAngle = 90
 	case West:
+		viewAngle = 180
+	case North:
 		viewAngle = 270
 	default:
 		viewAngle = 0
 	}
 
-	// calculate first vertex of triangle
-	dx, dy :=
+	numRays := int(10 * a.ViewDistance)
 
+	currentAngle := viewAngle - a.FieldOfViewAngle/2.0
+	angleStep := a.FieldOfViewAngle / float64(numRays)
+
+	for range numRays {
+		a.CastRay(currentAngle)
+		currentAngle += angleStep
+	}
+}
+
+func (a *Agent) CastRay(angle float64) {
+	dx := math.Cos(angle)
+	dy := math.Sin(angle)
+
+	cx := a.Position.X
+	cy := a.Position.Y
+
+	var stepX, stepY int
+	if dx > 0 {
+		stepX = 1
+	} else {
+		stepX = -1
+	}
+	if dy > 0 {
+		stepY = 1
+	} else {
+		stepY = -1
+	}
+
+	tDeltaX := 1 / math.Abs(dx)
+	tDeltaY := 1 / math.Abs(dy)
+
+	var tMaxX, tMaxY float64
+	if dx > 0 {
+		tMaxX = float64((cx+1)-a.Position.X) / dx
+	} else {
+		tMaxX = float64(a.Position.X-cx) / math.Abs(dx)
+	}
 }
 
 type Map [][]Cell
